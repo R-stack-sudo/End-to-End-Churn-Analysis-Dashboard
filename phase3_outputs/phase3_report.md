@@ -2,7 +2,7 @@
 # DonorStay Phase 3: Retention Strategies Report
 
 ## Executive Summary
-This phase trained and tuned machine learning models to predict donor churn, prioritizing recall to identify at-risk donors. The champion model, Tuned Random Forest, achieved a test recall of 0.9195, ensuring most churners are caught for targeted retention campaigns. Key predictors include `recency_days`, `engagement_score`, and `log_recency_frequency_ratio`. This report provides actionable retention strategies based on model insights and SHAP explanations.
+This phase trained and tuned machine learning models to predict donor churn, prioritizing recall to identify at-risk donors. The champion model, Tuned Random Forest, achieved a test recall of 0.7734 and a test ROC-AUC of 0.8881. Logistic Regression had the highest test recall (0.9195) and ROC-AUC (0.9025) in the comparison table below, so the Random Forest was kept for its non-linear fit and feature-importance outputs, not because it had the best recall. Key predictors include `recency_days`, `engagement_score`, and `log_recency_frequency_ratio`. This report provides actionable retention strategies based on model insights and SHAP explanations.
 
 ## Data Validation
 - **No NaN Values**: Processed datasets are clean after imputation.
@@ -51,6 +51,6 @@ This phase trained and tuned machine learning models to predict donor churn, pri
    - Retrain models quarterly to address data drift.
 
 ## Deployment Recommendations
-- **Model**: Deploy Tuned Random Forest for high recall and interpretability.
+- **Model**: Deploy Tuned Random Forest (test recall 0.77), but compare it with Logistic Regression (test recall 0.92) first, since Logistic Regression catches more churners on this test set.
 - **Integration**: Embed in CRM for automated donor targeting.
 - **Monitoring**: Track campaign ROI and retrain with new data.
