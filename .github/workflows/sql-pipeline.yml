@@ -1,0 +1,45 @@
+name: SQL pipeline
+
+# Rebuilds the SQLite database, scores every donor with the saved model, runs the analysis queries,
+# checks that test recall still matches the report, and publishes the outputs as a downloadable artifact.
+on:
+  push:
+    branches: [master]
+    paths: ["sql/**", "phase3_outputs/**", "phase2_outputs/**", "train_donors.csv", "test_donors.csv", ".github/workflows/sql-pipeline.yml"]
+  workflow_dispatch:
+
+jobs:
+  run-sql-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install sqlalchemy pandas scikit-learn joblib
+      - name: Build database
+        run: python sql/build_database.py
+      - name: Score donors
+        run: python -W ignore sql/score_donors.py
+      - name: Check test recall matches the report (0.7734)
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          from sqlalchemy import create_engine
+          e = create_engine("sqlite:///donor_churn.db")
+          r = pd.read_sql("SELECT 1.0*SUM(predicted_churn)/COUNT(*) AS recall FROM vw_donor_dashboard "
+                          "WHERE split='test' AND actual_churn=1", e).iloc[0, 0]
+          print(f"test recall = {r:.4f}")
+          assert abs(r - 0.7734) < 0.005, "test recall no longer matches the report"
+          PY
+      - name: Run analysis queries
+        run: python sql/run_queries.py | tee query_results.txt
+      - name: Export Power BI files
+        run: python sql/export_for_powerbi.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sql-pipeline-outputs
+          path: |
+            query_results.txt
+            powerbi/data/*.csv
