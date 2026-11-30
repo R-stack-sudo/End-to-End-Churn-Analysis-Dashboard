@@ -37,11 +37,11 @@ Things to know:
 
 ## Power BI
 
-A step-by-step build guide with DAX measures and page layouts is in `powerbi/POWER_BI_GUIDE.md`. The `.pbix` file itself is not in the repository yet.
+The dashboard is `powerbi/churn_dashboard.pbix` (open it in Power BI Desktop, Windows). It has three pages: Overview, Drivers, and Model and actions. The model page is filtered to the test split (1,000 donors; recall 77.34%, precision 86.76%). The data is synthetic. A step-by-step build guide with the DAX measures and page layouts is in `powerbi/POWER_BI_GUIDE.md`.
 
 ## Scope
 
-The modelling is Python (pandas, scikit-learn, imbalanced-learn, XGBoost, SHAP, Flask). SQL is used to store, query and serve model output as described above. The Power BI dashboard is documented but not built here.
+The modelling is Python (pandas, scikit-learn, imbalanced-learn, XGBoost, SHAP, Flask). SQL is used to store, query and serve model output as described above. The Power BI dashboard is in `powerbi/`.
 
 ## Results
 
