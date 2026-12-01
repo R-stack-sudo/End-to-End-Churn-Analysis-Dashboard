@@ -1,7 +1,37 @@
 
+import sys
+
 from flask import Flask, request, jsonify
 import joblib
 import pandas as pd
+from sklearn.base import BaseEstimator, TransformerMixin
+
+
+# The saved pipeline was pickled from the notebook, so this class must exist (as __main__.CategoryAligner)
+# when it is loaded. It is a copy of the class defined in DonorChrun.ipynb.
+class CategoryAligner(BaseEstimator, TransformerMixin):
+    def __init__(self, columns, fixed_categories):
+        self.columns = columns
+        self.fixed_categories = fixed_categories
+
+    def fit(self, X, y=None):
+        return self
+
+    def transform(self, X, y=None):
+        X_copy = X.copy()
+        for col in self.columns:
+            X_copy[col] = X_copy[col].astype(str)
+            X_copy[col] = X_copy[col].apply(lambda x: x if x in self.fixed_categories[col] else "Unknown")
+            X_copy[col] = pd.Categorical(X_copy[col], categories=self.fixed_categories[col], ordered=True)
+        return X_copy
+
+    def get_feature_names_out(self, input_features=None):
+        return self.columns if input_features is None else input_features
+
+
+# Also register the class on __main__ so loading works when the app is started through another module
+# (for example "gunicorn phase3_outputs.flask_app:app") and not only with "python flask_app.py".
+sys.modules["__main__"].CategoryAligner = CategoryAligner
 
 app = Flask(__name__)
 model_pipeline = joblib.load("phase3_outputs/champion_model_pipeline.pkl")
